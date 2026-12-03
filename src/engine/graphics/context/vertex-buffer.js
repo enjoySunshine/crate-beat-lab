@@ -1,0 +1,55 @@
+class VertexBuffer {
+  constructor(options) {
+    /**
+     * If the vertices never change switching 'static' can be more efficient on the gpu
+     *
+     * Default is 'dynamic'
+     */
+    this.type = "dynamic";
+    const { gl, size, type, data } = options;
+    this._gl = gl;
+    this.buffer = this._gl.createBuffer();
+    if (!data && !size) {
+      throw Error("Must either provide data or a size to the VertexBuffer");
+    }
+    if (!data) {
+      this.bufferData = new Float32Array(size);
+    } else {
+      this.bufferData = data;
+    }
+    this.type = type ?? this.type;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, this.bufferData, this.type === "static" ? gl.STATIC_DRAW : gl.DYNAMIC_DRAW);
+  }
+  /**
+   * Bind this vertex buffer
+   */
+  bind() {
+    const gl = this._gl;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
+  }
+  unbind() {
+    const gl = this._gl;
+    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+  }
+  /**
+   * Upload vertex buffer geometry to the GPU
+   */
+  upload(count) {
+    const gl = this._gl;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
+    if (count) {
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.bufferData, 0, count);
+    } else {
+      gl.bufferData(gl.ARRAY_BUFFER, this.bufferData, this.type === "static" ? gl.STATIC_DRAW : gl.DYNAMIC_DRAW);
+    }
+  }
+  dispose() {
+    const gl = this._gl;
+    gl.deleteBuffer(this.buffer);
+    this._gl = null;
+  }
+}
+export {
+  VertexBuffer
+};

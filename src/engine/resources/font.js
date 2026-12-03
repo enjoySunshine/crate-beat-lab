@@ -1,0 +1,42 @@
+import { Font } from "../graphics/font.js";
+import { Resource } from "./resource.js";
+class FontSource {
+  constructor(path, family, { bustCache, ...options } = {}) {
+    this.path = path;
+    this.family = family;
+    this._isLoaded = false;
+    this._resource = new Resource(path, "blob", bustCache);
+    this._options = options;
+  }
+  async load() {
+    if (this.isLoaded) {
+      return this.data;
+    }
+    try {
+      const blob = await this._resource.load();
+      const url = URL.createObjectURL(blob);
+      if (!this.data) {
+        this.data = new FontFace(this.family, `url(${url})`);
+        document.fonts.add(this.data);
+      }
+      await this.data.load();
+      this._isLoaded = true;
+    } catch (error) {
+      throw `Error loading FontSource from path '${this.path}' with error [${error.message}]`;
+    }
+    return this.data;
+  }
+  get isLoaded() {
+    return this._isLoaded;
+  }
+  /**
+   * Build a font from this FontSource.
+   * @param options {FontOptions} Override the font options
+   */
+  toFont(options) {
+    return new Font({ family: this.family, ...this._options, ...options });
+  }
+}
+export {
+  FontSource
+};

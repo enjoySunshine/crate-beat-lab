@@ -1,0 +1,7 @@
+{
+  "name": "crate-beat-lab",
+  "version": "1.0.1",
+  "type": "module",
+  "license": "BSD-2-Clause",
+  "private": true
+}
